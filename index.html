@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>EquiLend → Gamma</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#1a2b52;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border-radius:12px;padding:36px 40px;width:100%;max-width:600px;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.logo svg{width:32px;height:28px}
+.logo span{font-size:18px;font-weight:900;letter-spacing:.07em;color:#1a2b52}
+h1{font-size:20px;font-weight:700;color:#1a2b52;margin-bottom:4px}
+.sub{font-size:13px;color:#5a6a84;margin-bottom:22px}
+label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2155a3;display:block;margin-bottom:5px}
+input[type=text],input[type=password]{width:100%;padding:10px 13px;border:1.5px solid #d0d8e8;border-radius:6px;font-size:13px;color:#1a2b52;outline:none;transition:border .2s}
+input:focus{border-color:#2155a3}
+.field{margin-bottom:16px}
+.hint{font-size:11px;color:#5a6a84;margin-top:4px}
+.hint a{color:#2155a3}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+select{width:100%;padding:10px 12px;border:1.5px solid #d0d8e8;border-radius:6px;font-size:13px;color:#1a2b52;background:#fff;outline:none}
+.deck-info{background:#f5f7fb;border:1px solid #d0d8e8;border-radius:6px;padding:11px 14px;margin-bottom:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.deck-text{font-size:12px;color:#2a3f6e;line-height:1.5}
+.deck-text strong{color:#1a2b52;display:block;margin-bottom:2px}
+.badge{display:inline-block;background:#dce8f7;color:#1a4f9a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.saved-badge{font-size:10px;color:#1a6640;background:#e3f4ec;padding:2px 8px;border-radius:3px;font-weight:700;display:none}
+button.primary{width:100%;background:#e8631a;color:#fff;border:none;border-radius:6px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
+button.primary:hover:not(:disabled){background:#c9530f}
+button.primary:disabled{background:#b0b8cc;cursor:not-allowed}
+.progress{margin-top:10px;height:4px;background:#d0d8e8;border-radius:2px;overflow:hidden;display:none}
+.progress-bar{height:100%;background:#e8631a;border-radius:2px;width:0%;transition:width .5s}
+.status{margin-top:14px;padding:12px 14px;border-radius:6px;font-size:13px;display:none;line-height:1.5}
+.status.info{background:#dce8f7;color:#1a4f9a;display:block}
+.status.success{background:#e3f4ec;color:#1a6640;display:block}
+.status.error{background:#fdecea;color:#8b1a1a;display:block}
+.result-link{display:inline-block;margin-top:6px;font-weight:700;color:#2155a3;word-break:break-all}
+.divider{border:none;border-top:1px solid #e8edf5;margin:20px 0}
+.history-title{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a6a84;margin-bottom:10px}
+.history-empty{font-size:12px;color:#9aa4b5;font-style:italic}
+.history-list{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto}
+.history-item{background:#f5f7fb;border:1px solid #d0d8e8;border-radius:6px;padding:10px 13px;font-size:12px;color:#2a3f6e;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hi-date{font-size:10px;color:#9aa4b5;white-space:nowrap}
+.history-item a{color:#2155a3;font-weight:700;font-size:11px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">
+    <svg viewBox="0 0 40 36" fill="none"><polygon points="20,2 38,34 2,34" fill="#2155a3" opacity=".85"/><polygon points="20,8 34,32 10,32" fill="#e8631a" opacity=".7"/></svg>
+    <span>EQUILEND</span>
+  </div>
+  <h1>Job Architecture → Gamma</h1>
+  <p class="sub">Send the EquiLend Global Job Architecture deck to Gamma with one click. Settings and history are saved between sessions.</p>
+
+  <div class="deck-info">
+    <div class="deck-text">
+      <strong>Current Deck: EquiLend Global Job Architecture 2026</strong>
+      Cover · TOC · Introduction · Governance · Corporate Framework · JF1 Technology · JF2 Product Support · JF3 Client · JF4 Product · JF5 Support
+    </div>
+    <span class="badge" id="slideCount">29 slides</span>
+  </div>
+
+  <div class="field">
+    <label>Gamma API Key <span class="saved-badge" id="keySavedBadge">Saved ✓</span></label>
+    <input type="password" id="apiKey" placeholder="skgamma-xxxxxxxxxxxxxxxx" oninput="onKeyInput()"/>
+    <div class="hint">Get your key at <a href="https://gamma.app/settings" target="_blank">gamma.app/settings</a> → API Keys (requires Pro plan)</div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Text Mode</label>
+      <select id="textMode" onchange="saveSettings()">
+        <option value="preserve">Preserve (keep exact text)</option>
+        <option value="condense">Condense (AI summarizes)</option>
+        <option value="generate">Generate (AI expands)</option>
+      </select>
+    </div>
+    <div>
+      <label>Export As</label>
+      <select id="exportAs" onchange="saveSettings()">
+        <option value="pptx">PowerPoint (PPTX)</option>
+        <option value="pdf">PDF</option>
+        <option value="">Gamma only</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="primary" id="sendBtn" onclick="sendToGamma()">Send to Gamma →</button>
+  <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="status" id="status"></div>
+
+  <hr class="divider"/>
+  <div class="history-title">Generation History</div>
+  <div id="historyArea"><div class="history-empty">No generations yet — your history will appear here.</div></div>
+</div>
+
+<script>
+const SLIDES = `# EquiLend Global Job Architecture 2026
+Cover slide — EquiLend Global Job Architecture, 2026. Empowering Global Securities Finance.
+---
+# Table of Contents
+1. Introduction
+2. Architecture Principles & Governance
+3. Corporate Level Framework
+4. Job Families:
+  - JF1: Technology (Software Engineering · Platform Engineering · DBA · Quality Engineering · Information Security · Infrastructure) — Complete
+  - JF2: Product Support — Complete
+  - JF3: Client (Account Management · New Logo Sales · Go-To-Market incl. Solutions Engineering · Customer Success · Revenue Operations · ECS) — Complete
+  - JF4: Product — To Be Built (requires ELT input)
+  - JF5: Support (Finance · Legal & Compliance · Human Resources) — To Be Built
+---
+# Section 1 — Introduction
+**Purpose:** The EquiLend Global Job Architecture provides a consistent framework for defining, organizing, and leveling roles across the firm. It establishes a shared language for how work is structured, how careers progress, and how EquiLend attracts and retains talent in a competitive market.
+
+**What It Covers:**
+- Corporate level framework — the six levels that apply across all functions
+- Job families — how roles are grouped by function and sub-function
+- Role definitions — scope, expertise, and competencies at each level
+- Career tracks — Management and Individual Contributor (IC) paths
+
+**Scope — v4:** JF1 Technology · JF2 Product Support · JF3 Client · JF4 Product (TBB) · JF5 Support (TBB)
+---
+# Section 2 — Architecture Principles & Governance
+**Core Principles:** Consistency · Clarity · Flexibility · Scalability
+
+**Governance Model:**
+- HR owns the architecture framework and leveling methodology
+- ELT approves new job families and significant leveling changes
+- Function heads propose roles and provide input on scope definitions
+- HR conducts periodic benchmarking to maintain market alignment
+
+**Career Tracks:** Management Track (team leadership, organizational accountability) · IC Track (deep technical or functional expertise) · All Tracks at L5–L6
+---
+# Section 3 — Corporate Level Framework
+
+| Level | Corporate Title | Scope | Typical Accountability | Track |
+|---|---|---|---|---|
+| L1 | Managing Director | Enterprise-wide strategic ownership; ELT member | Defines vision and strategy for a major function | Mgmt |
+| L2 | Director | Global or multi-team functional leadership | Leads through managers; sets direction and priorities | Mgmt / IC |
+| L3 | Associate Director | Team or sub-function leadership | Leads teams and major initiatives; develops talent | Mgmt / IC |
+| L4 | Vice President | Project or team lead; senior individual expert | Leads delivery for a team or major workstream | Mgmt / IC |
+| L5 | Senior Associate | Experienced individual contributor; self-directed | Works independently; owns deliverables end-to-end | All |
+| L6 | Associate | Early-career individual contributor; supervised | Delivers assigned work with quality | All |
+---
+# Job Family 1 — Technology
+Sub-families: 1.1 Software Engineering · 1.2 Platform Engineering · 1.3 Database Systems Engineering (DBA) · 1.4 Quality Engineering · 1.5 Information Security · 1.6 Infrastructure — All Complete
+---
+# Technology: Cross-Function View
+
+| Level | Corporate Title | 1.1 Software Eng | 1.2 Platform Eng | 1.3 DBA | 1.4 Quality Eng | 1.5 Info Security | 1.6 Infrastructure |
+|---|---|---|---|---|---|---|---|
+| L1 | Managing Director | Chief Information Officer ||||||
+| L2 | Director | Engineering Director / Principal Architect (IC) | Head of Platform Eng / Principal Architect (IC) | Head of DBA / Principal DBA Architect (IC) | Head of QE / Principal QA Architect (IC) | Head of InfoSec / Principal Security Architect (IC) | Head of [Subfunction] / Principal Architect (IC) |
+| L3 | Associate Director | Engineering Manager / Principal Engineer (IC) | Platform Eng Manager / Principal Platform Eng (IC) | DBA Manager / Principal DBA (IC) | QE Manager / Principal QE (IC) | InfoSec Manager / Principal Security Eng (IC) | [Subfunction] Manager / Principal Eng (IC) |
+| L4 | Vice President | Lead Engineer / Expert Engineer (IC) | Lead Platform Eng / Expert Platform Eng (IC) | Lead DBA / Expert DBA (IC) | Lead QE / Expert QE (IC) | Lead Security Eng / Expert Security Eng (IC) | Lead [Subfunction] Eng / Expert Eng (IC) |
+| L5 | Senior Associate | Senior Engineer | Senior Platform Engineer | Senior DBA | Senior Quality Engineer | Senior Security Engineer | Senior [Subfunction] Engineer |
+| L6 | Associate | Engineer | Platform Engineer | Database Engineer | Quality Engineer | Security Engineer | [Subfunction] Engineer |
+---
+# Technology JF 1.1 — Software Engineering: Overview & Level Framework
+**Purpose:** Designs, builds, and maintains the technology products and platforms powering EquiLend's global business.
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Chief Information Officer | Defines enterprise technology vision | Executive leadership; sets technology vision |
+| L2 | Director | Mgmt | Engineering Director | Oversees multiple engineering teams | Leads through managers; sets direction |
+| L2 | Director | IC | Principal Architect | Defines architecture across platforms | Defines technical vision; drives architectural alignment |
+| L3 | Associate Director | Mgmt | Engineering Manager | Leads engineering teams and major initiatives | Leads teams; drives accountability; develops talent |
+| L3 | Associate Director | IC | Principal Engineer | Recognized technical authority across systems | Sets technical direction; mentors engineers |
+| L4 | Vice President | Mgmt | Lead Engineer / Engineering Manager | Leads delivery for projects or small teams | Leads delivery; manages priorities |
+| L4 | Vice President | IC | Expert Engineer | Deep technical expert on complex systems | Provides technical leadership; promotes best practices |
+| L5 | Senior Associate | All | Senior Software Engineer | Owns components or services | Works independently; supports junior team members |
+| L6 | Associate | All | Engineer | Builds and tests features under guidance | Delivers assigned work; follows established practices |
+---
+# Technology JF 1.6 — Infrastructure: Overview & Role Matrix
+**Sub-functions:** Network Operations · Employee Technology Services (ETS) · Platform Operations — Non-Spire · Platform Operations — Spire
+
+| Level | Corporate Title | Network Operations | ETS | Platform Ops — Non-Spire | Platform Ops — Spire |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Chief Information Officer ||||
+| L2 | Director | Head of Network Ops / Principal Network Architect (IC) | Head of ETS / Principal ETS Architect (IC) | Head of Platform Ops / Principal Platform Architect (IC) | Head of Platform Ops (Spire) / Principal Platform Architect (IC) |
+| L3 | Associate Director | Network Ops Manager / Principal Network Eng (IC) | ETS Manager / Principal ETS Eng (IC) | Platform Ops Manager / Principal Platform Eng (IC) | Platform Ops Manager (Spire) / Principal Platform Eng (IC) |
+| L4 | Vice President | Lead Network Eng / Expert Network Eng (IC) | Lead ETS Eng / Expert ETS Eng (IC) | Lead Platform Ops Eng / Expert Platform Ops Eng (IC) | Lead Platform Ops Eng (Spire) / Expert (IC) |
+| L5 | Senior Associate | Senior Network Engineer | Senior ETS Engineer | Senior Platform Ops Engineer | Senior Platform Ops Engineer (Spire) |
+| L6 | Associate | Network Ops Engineer | ETS Engineer | Platform Ops Engineer | Platform Ops Engineer (Spire) |
+
+Note: Spire / Non-Spire distinction reflects product ownership only — not seniority.
+---
+# Job Family 2 — Product Support: Overview & Level Framework
+**Purpose:** Ensures stability, availability, and operational health of EquiLend's global production systems. Partners with Engineering, Product, and Client teams.
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Chief Information Officer | Enterprise technology vision including support operations | Executive leadership |
+| L2 | Director | Mgmt | Head of Product Support | Oversees global Product Support; defines support strategy and operating model | Leads through managers; drives organizational effectiveness |
+| L3 | Associate Director | Mgmt | Product Support Manager | Manages multiple support teams; accountable for SLA delivery | Leads teams; drives accountability; develops talent |
+| L4 | Vice President | Mgmt | Product Support Lead | Leads a support team; owns SLA performance for a shift or region | Leads team delivery; coordinates across Engineering and Client |
+| L4 | Vice President | IC | Product Support Expert | Deep technical expert; leads complex incident resolution | Technical leadership on critical incidents |
+| L5 | Senior Associate | All | Senior Product Support Engineer | Owns complex support workstreams; contributes to automation | Works independently; mentors junior team members |
+| L6 | Associate | All | Product Support Engineer | Handles routine production issues; monitors systems; manages ticket lifecycle | Delivers assigned work; follows established support processes |
+---
+# Job Family 3 — Client: Overview & Sub-Family Contents
+**Purpose:** Enables consistent, high-quality client experiences through relationship management, commercial execution, and engagement processes.
+
+Sub-families:
+- 3.1 Account Management — Complete
+- 3.2 New Logo Sales — Complete
+- 3.3 Go-To-Market — In Progress
+- 3.4 Customer Success — Complete
+- 3.5 Revenue Operations — Complete
+- 3.6 ECS (EquiLend Clearing Services) — Complete
+---
+# Client JF 3.1 — Account Management: Overview & Level Framework
+**Purpose:** Owns and deepens EquiLend's strategic client relationships. Primary commercial point of contact driving retention, satisfaction, and revenue growth.
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Global Head of Sales, CRM & Marketing | Sets enterprise-wide client and commercial strategy | Executive leadership; sets commercial vision |
+| L2 | Director | Mgmt | Head of AM & Customer Success [Region] | Leads AM and CS across a region | Leads through managers; sets commercial priorities |
+| L3 | Associate Director | Mgmt | Senior Account Manager | Leads a team of AMs; accountable for commercial performance | Builds high-performing teams; develops talent |
+| L3 | Associate Director | IC | Senior Account Manager | Owns EquiLend's most strategically significant client relationships | Sets AM standards; mentors team capability |
+| L4 | Vice President | Mgmt | Account Manager | Manages a portfolio of strategic accounts; leads negotiations | Leads commercial outcomes; coordinates cross-functionally |
+| L4 | Vice President | IC | Account Manager | Recognized expert managing EquiLend's most strategic relationships | Expert account leadership; senior client advisor |
+| L5 | Senior Associate | All | Account Manager | Independently manages a portfolio; owns renewals and relationship health | Works independently; owns account outcomes |
+| L6 | Associate | All | Account Manager | Supports account management activities under guidance | Delivers assigned work; follows commercial processes |
+---
+# Client JF 3.2 — New Logo Sales: Level Framework
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Global Head of Sales, CRM & Marketing | Sets enterprise sales and revenue growth strategy | Executive leadership; sets revenue vision |
+| L2 | Director | Mgmt | Head of Sales [Region] | Leads new logo sales across a region; defines territory strategy | Leads through managers; sets revenue priorities |
+| L3 | Associate Director | Mgmt | Sales Lead | Leads a team of Sales professionals; accountable for new logo revenue | Builds high-performing sales teams |
+| L3 | Associate Director | IC | Sales | Owns EquiLend's most strategically significant new business opportunities | Sets sales standards; mentors team capability |
+| L4 | Vice President | Mgmt | Sales Manager | Manages pipeline of complex opportunities; leads negotiations | Leads complex sales cycles; manages priorities |
+| L4 | Vice President | IC | Sales | Recognized expert managing EquiLend's most complex new business | Expert sales leadership; senior advisor to prospects |
+| L5 | Senior Associate | All | Sales | Independently manages a pipeline; owns the full sales cycle | Works independently; owns pipeline; drives deals to close |
+| L6 | Associate | All | Sales | Supports pipeline development through prospecting and CRM management | Delivers assigned work; follows established sales processes |
+---
+# Client JF 3.3 — Go-To-Market: Overview (In Progress)
+Status: Sub-function descriptions complete. Functional job titles, leveling, and career paths to be built with function leader.
+
+**Sub-Functions:** Product Marketing · Sales Enablement · Communications & Event Planning · Graphic Design · Business Development Representatives (BDRs) · Solutions Engineering
+
+**Solutions Engineering Level Framework (Reference — to be confirmed with GTM leader):**
+
+| Level | Corporate Title | Track | Functional Role | Scope |
+|---|---|---|---|---|
+| L2 | Director | Mgmt | Head of Solutions Engineering [Region] | Leads SE globally or across a region |
+| L3 | Associate Director | Mgmt | Solutions Engineering Lead | Leads SE team; accountable for pre-sales technical quality |
+| L3 | Associate Director | IC | Principal Solutions Engineer | Recognized authority in pre-sales solution design |
+| L4 | Vice President | Mgmt/IC | Solutions Engineer | Leads technical pre-sales for complex opportunities |
+| L5 | Senior Associate | All | Solutions Engineer | Independently leads pre-sales engagements; owns demos and RFP/RFI |
+| L6 | Associate | All | Solutions Engineer | Supports pre-sales engagements under guidance |
+---
+# Client JF 3.4 — Customer Success: Level Framework
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Global Head of Sales, CRM & Marketing | Sets enterprise-wide client and commercial strategy | Executive leadership |
+| L2 | Director | Mgmt | Head of AM & Customer Success [Region] | Leads AM and CS across a region | Leads through managers; sets direction |
+| L3 | Associate Director | Mgmt | Senior Client Success Manager | Leads a team of CSMs; accountable for adoption outcomes | Builds high-performing CSM teams |
+| L3 | Associate Director | IC | Senior Client Success Manager | Owns EquiLend's most strategically complex CS relationships | Sets CS standards; mentors team capability |
+| L4 | Vice President | Mgmt | Client Success Manager | Manages a portfolio of strategic accounts; leads success planning | Leads success outcomes; coordinates with Product and AM |
+| L4 | Vice President | IC | Client Success Manager | Recognized expert managing EquiLend's most complex CS engagements | Expert success leadership; senior client advisor |
+| L5 | Senior Associate | All | Client Success Manager | Independently manages a portfolio; owns adoption and health monitoring | Works independently; drives adoption and satisfaction |
+| L6 | Associate | All | Client Success Manager | Supports client success activities under guidance | Delivers assigned work; follows success frameworks |
+---
+# Client JF 3.5 — Revenue Operations: Level Framework
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Global Head of Sales, CRM & Marketing | Sets enterprise-wide client and commercial strategy | Executive leadership |
+| L2 | Director | Mgmt | Head of Revenue Operations | Leads global RevOps; defines CRM strategy and commercial data governance | Leads through managers; sets direction |
+| L3 | Associate Director | Mgmt | Senior Revenue Operations Manager | Leads RevOps team; accountable for CRM strategy and reporting quality | Builds high-performing RevOps teams |
+| L3 | Associate Director | IC | Principal Revenue Operations Analyst | Defines RevOps architecture, tooling strategy, and data governance | Sets RevOps standards; mentors team capability |
+| L4 | Vice President | Mgmt | Revenue Operations Manager | Leads RevOps delivery across CRM, reporting, and process improvement | Leads operational delivery; manages priorities |
+| L4 | Vice President | IC | Senior Revenue Operations Analyst | Recognized expert in CRM architecture, commercial analytics, RevOps tooling | Technical and operational leadership |
+| L5 | Senior Associate | All | Revenue Operations Analyst | Owns CRM administration and commercial reporting; builds dashboards | Works independently; drives data quality |
+| L6 | Associate | All | Salesforce Administrator | Administers and maintains Salesforce CRM under guidance | Delivers assigned work; follows CRM processes |
+---
+# Client JF 3.6 — ECS: Overview & Level Framework
+**Purpose:** Responsible for trading and operational execution within EquiLend's clearing and securities finance services.
+
+| Level | Corporate Title | Track | Functional Role | Scope / Expertise | Competencies |
+|---|---|---|---|---|---|
+| L1 | Managing Director | Mgmt | Global Head of Sales, CRM & Marketing | Sets enterprise-wide client and commercial strategy | Executive leadership |
+| L2 | Director | Mgmt | Head of ECS | Leads ECS globally; defines trading strategy, operating model, and risk management | Leads through managers; sets direction |
+| L3 | Associate Director | Mgmt | Senior Trader | Leads a team of traders; accountable for operational performance and risk | Builds high-performing trading teams |
+| L3 | Associate Director | IC | Senior Trader | Recognized authority in ECS trading and market operations | Sets trading standards; mentors team |
+| L4 | Vice President | Mgmt | Trader | Leads trade execution across complex workstreams; manages client relationships | Leads operational execution; manages risk |
+| L4 | Vice President | IC | Trader | Recognized expert in ECS trading and operational processes | Deep trading expertise; influences operational decisions |
+| L5 | Senior Associate | All | Junior Trader | Independently executes and manages securities finance transactions | Works independently; owns trading deliverables |
+| L6 | Associate | All | Junior Trader | Executes securities finance transactions under guidance | Delivers assigned work; follows trading procedures |
+
+Note: "Junior Trader" at both L5 and L6 per ELT input — confirm if L5 title should change to "Trader".
+---
+# Job Family 4 — Product
+To Be Built — Requires ELT Input on sub-families (e.g., Product Management, Product Design/UX), roles, and leveling.
+---
+# Job Family 5 — Support
+To Be Built — Finance · Legal & Compliance · Human Resources. All three sub-functions require ELT input on roles and leveling.`;
+
+const SLIDE_COUNT = (SLIDES.match(/\n---\n/g)||[]).length + 1;
+document.getElementById('slideCount').textContent = SLIDE_COUNT + ' slides';
+
+// ── SETTINGS (localStorage) ────────────────────────────────────────────────
+function loadSettings() {
+  try {
+    const d = JSON.parse(localStorage.getItem('equilend-gamma-settings') || '{}');
+    if (d.apiKey)    { document.getElementById('apiKey').value = d.apiKey; showKeySaved(true); }
+    if (d.textMode)  document.getElementById('textMode').value = d.textMode;
+    if (d.exportAs !== undefined) document.getElementById('exportAs').value = d.exportAs;
+  } catch(e) {}
+}
+let saveTimer;
+function onKeyInput() { clearTimeout(saveTimer); saveTimer = setTimeout(saveSettings, 800); }
+function saveSettings() {
+  const d = {
+    apiKey:   document.getElementById('apiKey').value.trim(),
+    textMode: document.getElementById('textMode').value,
+    exportAs: document.getElementById('exportAs').value
+  };
+  localStorage.setItem('equilend-gamma-settings', JSON.stringify(d));
+  showKeySaved(!!d.apiKey);
+}
+function showKeySaved(yes) {
+  document.getElementById('keySavedBadge').style.display = yes ? 'inline-block' : 'none';
+}
+
+// ── HISTORY (localStorage) ─────────────────────────────────────────────────
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem('equilend-gamma-history') || '[]'); } catch(e) { return []; }
+}
+function saveHistory(arr) {
+  localStorage.setItem('equilend-gamma-history', JSON.stringify(arr.slice(0, 20)));
+}
+function addHistoryEntry(entry) {
+  const arr = loadHistory();
+  arr.unshift(entry);
+  saveHistory(arr);
+  renderHistory();
+}
+function renderHistory() {
+  const arr = loadHistory();
+  const el = document.getElementById('historyArea');
+  if (!arr.length) { el.innerHTML = '<div class="history-empty">No generations yet — your history will appear here.</div>'; return; }
+  el.innerHTML = '<div class="history-list">' + arr.map(h => `
+    <div class="history-item">
+      <div>
+        <strong style="font-size:12px;color:#1a2b52">${h.slides} slides · ${h.mode} · ${h.export||'Gamma only'}</strong><br>
+        <a href="${h.url}" target="_blank">Open in Gamma →</a>
+        ${h.exportUrl ? ` &nbsp;<a href="${h.exportUrl}" target="_blank">Download ${(h.export||'').toUpperCase()}</a>` : ''}
+      </div>
+      <div class="hi-date">${h.date}</div>
+    </div>`).join('') + '</div>';
+}
+
+// ── SEND ───────────────────────────────────────────────────────────────────
+async function sendToGamma() {
+  const key = document.getElementById('apiKey').value.trim();
+  const textMode = document.getElementById('textMode').value;
+  const exportAs = document.getElementById('exportAs').value;
+  if (!key) { showStatus('Please enter your Gamma API key.', 'error'); return; }
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true; btn.textContent = 'Sending…';
+  showStatus('Submitting your ' + SLIDE_COUNT + '-slide deck to Gamma…', 'info');
+  setProgress(20);
+
+  const body = {
+    inputText: SLIDES,
+    textMode,
+    format: 'presentation',
+    cardSplit: 'inputTextBreaks',
+    additionalInstructions: "This is EquiLend's Global Job Architecture document. Preserve all table structures, level frameworks, and role definitions exactly. Use a professional, corporate visual style. Do not add content that is not in the input.",
+    textOptions: { amount: 'detailed', tone: 'professional, formal', audience: 'HR, ELT, hiring managers' }
+  };
+  if (exportAs) body.exportAs = exportAs;
+
+  try {
+    const res = await fetch('https://public-api.gamma.app/v1.0/generations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-KEY': key },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) { const e = await res.json().catch(()=>({})); throw new Error(e.message || `HTTP ${res.status}`); }
+    const { generationId } = await res.json();
+    showStatus(`Generation started (ID: ${generationId}). Polling for completion…`, 'info');
+    setProgress(40);
+    await poll(generationId, key, textMode, exportAs);
+  } catch(e) {
+    showStatus('Error: ' + e.message, 'error');
+    btn.disabled = false; btn.textContent = 'Send to Gamma →';
+  }
+}
+
+async function poll(id, key, textMode, exportAs) {
+  const btn = document.getElementById('sendBtn');
+  for (let i = 0; i < 72; i++) {
+    await sleep(5000);
+    setProgress(40 + Math.min(i * 1.2, 55));
+    try {
+      const r = await fetch(`https://public-api.gamma.app/v1.0/generations/${id}`, {
+        headers: { 'X-API-KEY': key, 'accept': 'application/json' }
+      });
+      const data = await r.json();
+      if (data.status === 'completed') {
+        setProgress(100);
+        const eUrl = data.exportUrl || '';
+        let html = `✅ Done! <a class="result-link" href="${data.gammaUrl}" target="_blank">Open in Gamma →</a>`;
+        if (eUrl) html += `<br><a class="result-link" href="${eUrl}" target="_blank">Download ${exportAs.toUpperCase()} →</a>`;
+        showStatus(html, 'success');
+        btn.textContent = 'Done ✓';
+        addHistoryEntry({ date: new Date().toLocaleString(), slides: SLIDE_COUNT, mode: textMode, export: exportAs, url: data.gammaUrl, exportUrl: eUrl });
+        return;
+      }
+      if (data.status === 'failed') throw new Error('Generation failed on Gamma\'s side.');
+    } catch(e) { if (e.message.includes('failed')) throw e; }
+  }
+  throw new Error('Timed out. Check your Gamma dashboard — it may still be generating.');
+}
+
+function showStatus(msg, type) {
+  const el = document.getElementById('status');
+  el.className = 'status ' + type; el.innerHTML = msg;
+}
+function setProgress(pct) {
+  document.querySelector('.progress').style.display = 'block';
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+loadSettings();
+renderHistory();
+</script>
+</body>
+</html>
